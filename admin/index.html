@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Haske Movement Box – Admin</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="brand"><img src="/images/apm-logo.png" alt="" width="36" height="36"><span>Haske Movement Box <small>Admin</small></span></div>
+    <nav id="nav" class="nav" hidden>
+      <button data-view="overview" class="active">Overview</button>
+      <button data-view="manifesto">Manifesto Intelligence</button>
+      <button data-view="knowledge">Knowledge base</button>
+      <button data-view="review">Review queue <b id="reviewCount" class="pill" hidden></b></button>
+      <button data-view="questions">Unanswered</button>
+      <button data-view="documents">Documents</button>
+      <button data-view="prompt">System prompt</button>
+      <button data-view="voice">Voice lab</button>
+    </nav>
+    <div id="who" class="who" hidden><span id="whoName"></span> <button id="logout" class="link">Sign out</button></div>
+  </header>
+
+  <main id="main">
+    <section id="login" class="login card" hidden>
+      <h1>Sign in</h1>
+      <p class="muted">For campaign administrators only.</p>
+      <form id="loginForm">
+        <label>Username <input name="username" autocomplete="username" required></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="btn primary" type="submit">Sign in</button>
+        <p id="loginError" class="error" role="alert"></p>
+      </form>
+    </section>
+
+    <!-- Filters shared by Overview, Manifesto Intelligence and Unanswered -->
+    <form id="filters" class="filters" hidden>
+      <label>From <input type="date" name="from"></label>
+      <label>To <input type="date" name="to"></label>
+      <label>Language <select name="language"><option value="">All</option><option value="en">English</option><option value="ha">Hausa</option><option value="ff">Fulfulde</option></select></label>
+      <label>Pillar <select name="pillar"><option value="">All</option></select></label>
+      <label>LGA <select name="lga"><option value="">All</option></select></label>
+      <span class="spacer"></span>
+      <a class="btn" id="exportCsv" href="#" download>Export questions (CSV)</a>
+      <a class="btn" id="exportReport" href="#" download>Export report (JSON)</a>
+    </form>
+
+    <section id="view-overview" class="view" hidden></section>
+    <section id="view-manifesto" class="view" hidden></section>
+    <section id="view-knowledge" class="view" hidden></section>
+    <section id="view-review" class="view" hidden></section>
+    <section id="view-questions" class="view" hidden></section>
+    <section id="view-documents" class="view" hidden></section>
+    <section id="view-prompt" class="view" hidden></section>
+    <section id="view-voice" class="view" hidden></section>
+  </main>
+
+  <dialog id="editor" class="editor"></dialog>
+  <div id="tip" class="tip" role="tooltip" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/js/config.js"></script>
+  <script src="/admin/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "haske-movement-box-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Haske Movement Box – the public voice chat app and the admin dashboard. Plain HTML/CSS/JS, no build step; server.js serves the files and forwards /api to the backend.",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  }
+}

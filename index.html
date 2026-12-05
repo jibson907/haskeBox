@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#00822f">
+  <title>Haske Movement Box – Ask about Abdulrahman Bashir Haske</title>
+  <meta name="description" content="Haske Movement Box – ask by voice in English, Hausa or Fulfulde about Hon. Abdulrahman Bashir Haske, the Haske Movement and his published agenda for Adamawa. An AI campaign helper, not Haske himself.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Haske Movement Box">
+  <meta property="og:description" content="Ask by voice about Hon. Abdulrahman Bashir Haske and his A.D.A.M.A.W.A agenda for Adamawa – in English, Hausa or Fulfulde.">
+  <meta property="og:image" content="/images/apm-logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Haske Movement Box">
+  <meta name="twitter:description" content="Ask by voice about Hon. Abdulrahman Bashir Haske and his agenda for Adamawa – English, Hausa, Fulfulde.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <main class="app">
+    <!-- Left: campaign profile (desktop and tablet; on phones the chat header carries the picture) -->
+    <aside class="side hero" aria-label="Candidates">
+      <div class="brand">
+        <div class="logo-card"><img class="logo" src="/images/apm-logo.png" alt="APM – Allied Peoples Movement"></div>
+        <div class="brand-text">
+          <h1 class="title">
+            <svg class="title-mic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mic"/></svg>
+            <span data-i18n="title">Haske Movement Box</span>
+          </h1>
+          <p class="subtitle" data-i18n="subtitle"></p>
+        </div>
+      </div>
+      <p class="banner">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+        <span data-i18n="banner">Governorship Election – Saturday, 6 February 2027</span>
+      </p>
+      <figure class="ticket">
+        <img src="/images/ticket.png" alt="Hon. Abdulrahman Bashir Haske and Engr. Safriel Judson Glah" width="824" height="616">
+        <figcaption>
+          <span class="ticket-name" data-i18n="haskeCaption">Hon. Abdulrahman Bashir Haske – Governorship Candidate (APM)</span>
+          <span class="ticket-name" data-i18n="deputyCaption">Engr. Safriel Judson Glah – Deputy Governorship Candidate</span>
+        </figcaption>
+      </figure>
+    </aside>
+
+    <!-- Right: the chat window -->
+    <section class="panel chatwin" aria-label="Chat">
+      <header class="chat-head">
+        <div class="avatar" id="speakerRing">
+          <img src="/images/ticket.png" alt="Hon. Abdulrahman Bashir Haske and Engr. Safriel Judson Glah">
+          <img class="avatar-badge" src="/images/apm-logo.png" alt="">
+        </div>
+        <div class="who">
+          <strong data-i18n="title">Haske Movement Box</strong>
+          <small id="presence" aria-live="polite">online</small>
+        </div>
+        <div class="langs" role="group" aria-label="Choose your language" id="langs">
+          <button type="button" class="lang-btn" data-lang="en" lang="en">English</button>
+          <button type="button" class="lang-btn" data-lang="ha" lang="ha">Hausa</button>
+          <button type="button" class="lang-btn" data-lang="ff" lang="ff">Fulfulde</button>
+        </div>
+        <details class="lga-box" id="lgaBox">
+          <summary aria-label="My LGA (optional)" title="My LGA (optional)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-dots"/></svg>
+            <span class="sr-only" data-i18n="lgaSummary">My LGA (optional)</span>
+          </summary>
+          <div class="lga-pop">
+            <label class="lga-label" for="lgaSelect" data-i18n="lgaLabel">Choose your Local Government Area to get answers about your area:</label>
+            <select id="lgaSelect"></select>
+            <p class="lga-privacy" data-i18n="lgaPrivacy">Optional. It is only counted to see which areas ask which questions. We never ask for your name or phone number.</p>
+            <div class="voice-settings">
+              <p class="lga-label" data-i18n="voiceSettings">Voice settings</p>
+              <label class="set-row" id="enVoiceRow" hidden>
+                <span data-i18n="enVoice">English voice</span>
+                <select id="enVoice"></select>
+              </label>
+              <label class="set-row set-check">
+                <input type="checkbox" id="autoDetect">
+                <span data-i18n="autoDetect">Detect the language I speak automatically</span>
+              </label>
+              <p class="lga-privacy" data-i18n="autoDetectNote">Experimental: if it is not sure, your selected language is used.</p>
+              <p class="lga-privacy voice-cap" id="voiceCap"></p>
+            </div>
+            <p class="lga-privacy photo-credit">Background photo: crowd at the Argungu Fishing Festival, Kebbi State (not a Haske event)
+              – Fatima Yusuf, <a href="https://commons.wikimedia.org/wiki/File:Gathering_at_the_River.jpg" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>, cropped and faded.</p>
+          </div>
+        </details>
+      </header>
+
+      <!-- Phones: the candidates' picture as a banner above the chat (desktop shows it on the left) -->
+      <div class="m-hero">
+        <img class="m-ticket" src="/images/ticket.png" alt="Hon. Abdulrahman Bashir Haske and Engr. Safriel Judson Glah" width="824" height="616">
+        <div class="m-names">
+          <strong data-i18n="haskeCaption">Hon. Abdulrahman Bashir Haske – Governorship Candidate (APM)</strong>
+          <span data-i18n="deputyCaption">Engr. Safriel Judson Glah – Deputy Governorship Candidate</span>
+          <small data-i18n="banner">Governorship Election – Saturday, 6 February 2027</small>
+        </div>
+      </div>
+
+      <div class="chat" id="chat" aria-live="polite" aria-relevant="additions"></div>
+
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+
+      <section class="topics" aria-labelledby="topicsTitle">
+        <h2 id="topicsTitle" class="sr-only" data-i18n="topics">Tap a picture to ask</h2>
+        <div class="tiles" id="tiles"></div>
+        <h2 class="sr-only" data-i18n="quickTitle">More questions</h2>
+        <div class="quick" id="quick"></div>
+      </section>
+
+      <form class="ask-form" id="askForm" autocomplete="off">
+        <label class="sr-only" for="askInput" data-i18n="placeholder">Type your question…</label>
+        <span class="rec-dot" aria-hidden="true"></span>
+        <input id="askInput" type="text" maxlength="500" enterkeyhint="send" data-i18n-placeholder="placeholder">
+        <button type="submit" class="ask-btn round-btn" id="askBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-send"/></svg>
+          <span class="sr-only" data-i18n="ask">Ask</span>
+        </button>
+        <button type="button" class="mic-btn round-btn" id="micBtn" aria-describedby="status">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mic"/></svg>
+          <span class="sr-only" id="micLabel" data-i18n="tapToSpeak">Tap &amp; Speak</span>
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p class="footer-note">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+      <strong data-i18n="footer">AI helper – not Haske himself</strong>
+    </p>
+    <p class="footer-small" data-i18n="footerAccuracy">Answers come from the campaign's published agenda and verified sources. The updated APM manifesto is still being ratified.</p>
+    <p><span data-i18n="followOfficial">Official updates:</span>
+      <a href="https://www.abdulrahmanbashirhaske.com/" target="_blank" rel="noopener noreferrer">abdulrahmanbashirhaske.com</a> ·
+      <a href="https://x.com/officialabhaske" target="_blank" rel="noopener noreferrer">@officialabhaske</a></p>
+  </footer>
+
+  <!-- Icons (line style) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5L4 12z"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5z" fill="currentColor"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><rect x="7" y="5.5" width="3.5" height="13" rx="1" fill="currentColor"/><rect x="13.5" y="5.5" width="3.5" height="13" rx="1" fill="currentColor"/></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/></symbol>
+      <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></symbol>
+      <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+      <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></symbol>
+      <symbol id="i-road" viewBox="0 0 24 24"><path d="M8 3L4 21M16 3l4 18M12 4v3M12 10v3M12 16v4"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/><path d="M5 12h3l1.5-2.5 3 5 1.5-2.5h5"/></symbol>
+      <symbol id="i-woman" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><path d="M12 9l-4.5 8h9L12 9z"/><path d="M10 17v5M14 17v5"/></symbol>
+      <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></symbol>
+      <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C12 7.5 8.5 5 4 5c0 4.5 3.5 7 8 7z"/><path d="M12 10c0-4 3-6.5 8-6.5 0 4-3 6.5-8 6.5z"/><path d="M6 21h12"/></symbol>
+      <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M7 21h10M5 7h14"/><path d="M5 7l-3 6a3 3 0 0 0 6 0L5 7zM19 7l-3 6a3 3 0 0 0 6 0l-3-6z"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5l8-3z"/><path d="M9 12l2 2 4-4"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 5.5C5.5 4 8.5 4 12 6c3.5-2 6.5-2 9-.5V19c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5V5.5z"/><path d="M12 6v13.5"/></symbol>
+    </defs>
+  </svg>
+
+  <script src="/js/config.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/fallbacks.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

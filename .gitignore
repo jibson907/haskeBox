@@ -1,0 +1,6 @@
+# Local settings and dependencies: never committed
+.env
+node_modules/
+npm-debug.log*
+.DS_Store
+Thumbs.db
