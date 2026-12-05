@@ -65,6 +65,8 @@ window.I18N = {
       capNote_ff: 'Fulfulde voice and speech recognition are experimental: some words may be wrong.',
       deviceVoice: 'device voice',
       tapAnywhere: 'Tap anywhere on the screen to hear the answer.',
+      voiceBusy: 'The voice is busy – it will start in a few seconds…',
+      voiceUnavailable: 'The voice is not available right now. Tap ▶ on the answer to try again.',
     },
     ha: {
       htmlLang: 'ha',
@@ -125,6 +127,8 @@ window.I18N = {
       capNote_ff: 'Muryar Fulfulde da gane magana gwaji ne: wasu kalmomi na iya zama ba daidai ba.',
       deviceVoice: 'muryar waya',
       tapAnywhere: 'Taɓa ko’ina a allon don jin amsar.',
+      voiceBusy: 'Muryar tana aiki – za ta fara nan da ’yan daƙiƙoƙi…',
+      voiceUnavailable: 'Babu murya a yanzu. Taɓa ▶ a kan amsar don sake gwadawa.',
     },
     ff: {
       htmlLang: 'ff',
@@ -185,6 +189,8 @@ window.I18N = {
       capNote_ff: 'Daande Fulfulde e faamugol haala ko ndaartagol: konnguɗi goɗɗi waawi wonde ko feewaani.',
       deviceVoice: 'daande telefon',
       tapAnywhere: 'Meemu nokku fof e yaynirde ngam nanude jaabawol.',
+      voiceBusy: 'Daande ndee ina golla – ma o fuɗɗo caggal sekonji seeɗa…',
+      voiceUnavailable: 'Daande alaa jooni. Meemu ▶ dow jaabawol ngam etaade kadi.',
     },
   },
 

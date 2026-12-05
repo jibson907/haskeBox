@@ -367,3 +367,29 @@ svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2
 @media (max-width: 380px) {
   .quick-btn { grid-column: span 2; justify-content: center; } /* the manifesto button fills the last row */
 }
+
+/* ================= Icons: centred on every phone browser; plain play icon =================
+ * Phone browsers add their own padding and styles to buttons, and older iPhones do not centre with grid on buttons:
+ * so these buttons use flex centring, no padding, no native styling, and fixed-size icons. */
+.round-btn, .listen-btn, .vn-ctl {
+  -webkit-appearance: none; appearance: none; padding: 0; margin: 0; line-height: 0;
+  display: inline-flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent;
+}
+.ask-form.recording .mic-btn { display: inline-flex; }
+.round-btn > svg { display: block; width: 24px; height: 24px; flex: none; }
+.ask-btn > svg { margin-left: -2px; }
+.vn-ctl > svg { display: block; width: 16px; height: 16px; }
+
+/* The play button is just the icon: no coloured circle behind it */
+.listen-btn, .listen-btn.playing, .listen-btn.paused {
+  background: transparent; box-shadow: none; border: 0; border-radius: 50%;
+}
+.listen-btn { color: var(--green); }
+.listen-btn.playing { color: var(--green-2); }
+.listen-btn.paused { color: var(--night); }
+.listen-btn > svg { display: block; width: 30px; height: 30px; margin: 0; flex: none; }
+.listen-btn:active > svg { transform: scale(0.92); }
+@media (max-width: 899px) {
+  .msg--bot.has-voice { padding-left: 46px; }
+  .msg--bot.has-voice .listen-btn { left: 4px; top: 3px; width: 40px; height: 40px; }
+}

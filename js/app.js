@@ -33,12 +33,9 @@
     listening: false,
     recognizer: null,
     speakingBtn: null,
-    warnedNoVoice: {},
     presence: 'online',
     autoDetect: readStored('haske.autoDetect', '') === '1',
-    enVoice: readStored('haske.enVoice', ''),
     caps: null,          // GET /api/speech/capabilities (null until loaded or if the server has none)
-    enVoices: [],        // verified Nigerian English voices from the server
     speakMode: null,     // 'server' | 'device' while an answer is being read
   };
   if (LANGS.indexOf(state.lang) < 0) state.lang = 'en';
@@ -345,7 +342,7 @@
     var el = bubble && bubble.querySelector('.vn-provider');
     if (!el) return;
     var name = provider === 'device' ? t('deviceVoice')
-      : provider === 'azure' ? (voiceLabel(state.enVoice) || 'Azure') + ' · Azure'
+      : provider === 'azure' ? 'Ezinne · Azure'
       : provider === 'gemini' ? 'Gemini' : provider === 'recordings' ? '🎙' : provider || '';
     el.textContent = name ? t('voiceBy').replace('{name}', name) : '';
   }
@@ -432,32 +429,19 @@
   askInput.addEventListener('input', syncSendButton);
 
   /* ---------------- Speech output (read aloud) ----------------
-   * Browsers are fussy about speech. This code guards against the usual reasons an answer is not heard:
-   *  1. Speech must be "unlocked" by a tap: the first tap on any button speaks a silent utterance.
-   *  2. Voices load late (getVoices() is empty at first): wait for them, then pick one.
-   *  3. Never ask for a Hausa/Fulfulde voice the device does not have (that is silent): use English.
-   *  4. speak() straight after cancel() is dropped by Chrome: wait a moment after cancelling.
-   *  5. Chrome can stay "paused" and can garbage-collect utterances mid-speech: resume() and keep references.
-   *  6. If the browser still refuses, say so and point to the Listen button.
+   * Only the natural server voices are used: Ezinne (Azure, Nigerian English) for English, Gemini for Hausa and
+   * Fulfulde. The phone's own voice is never used. When a voice is busy (free-tier limits), the app waits and tries
+   * again by itself, and says so; it never switches to another voice.
    */
-  var synth = window.speechSynthesis || null;
-  var voices = [];
-  var liveUtterances = []; // keep references so Chrome does not drop them mid-sentence
+  var EN_VOICE = 'en-NG-EzinneNeural';
   var speakToken = 0;
-  var speechUnlocked = false;
-  function loadVoices() { if (synth) voices = synth.getVoices() || []; }
-  if (synth) {
-    loadVoices();
-    if (synth.addEventListener) synth.addEventListener('voiceschanged', loadVoices);
-    else if ('onvoiceschanged' in synth) synth.onvoiceschanged = loadVoices;
-  }
+  var VOICE_MAX_WAIT_MS = 90000; // give up (with a message) if a busy voice is still busy after this long
 
   /** Call inside a tap/click: lets the browser play speech later (after the answer arrives). */
   /* Natural voices (Hausa, Fulfulde, English) come from the server as audio and play in this one element.
    * Phones only let a page play sound after a tap, so the first tap plays a tiny silent clip in it. */
   var audioEl = new Audio();
   audioEl.preload = 'auto';
-  var serverVoice = { restUntil: {} }; // per language: a busy Hausa voice must not stop the Nigerian English voice
   function silentWavUrl() {
     var b = new ArrayBuffer(44 + 800); var v = new DataView(b);
     var w = function (o, s) { for (var i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
@@ -472,13 +456,6 @@
       audioUnlocked = true;
       try { audioEl.src = silentWavUrl(); var pr = audioEl.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) { /* ignore */ }
     }
-    if (speechUnlocked || !synth || !window.SpeechSynthesisUtterance) return;
-    try {
-      var u = new SpeechSynthesisUtterance(' ');
-      u.volume = 0;
-      synth.speak(u);
-      speechUnlocked = true;
-    } catch (e) { /* ignore */ }
   }
   /* Auto-play on phones: sound is unlocked by the user's first touch (touchend counts on iOS, click elsewhere).
    * If a phone still refuses to start an answer, it starts at the user's next touch anywhere on the screen,
@@ -503,50 +480,9 @@
   document.addEventListener('click', onUserGesture, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter') onUserGesture(e); }, true);
 
-  /** Resolve when voices are available (or after a short wait; some browsers never fire voiceschanged). */
-  function whenVoicesReady(cb) {
-    loadVoices();
-    if (voices.length || !synth) { cb(); return; }
-    var done = false;
-    var finish = function () { if (done) return; done = true; loadVoices(); cb(); };
-    if (synth.addEventListener) synth.addEventListener('voiceschanged', finish, { once: true });
-    setTimeout(finish, 1200);
-  }
-
-  function pickVoice(lang) {
-    var tags = SPEECH_TAGS[lang] || [];
-    for (var i = 0; i < tags.length; i++) {
-      var tag = tags[i].toLowerCase();
-      for (var j = 0; j < voices.length; j++) {
-        var vl = (voices[j].lang || '').toLowerCase().replace('_', '-');
-        if (vl === tag || vl.split('-')[0] === tag) return { voice: voices[j], exact: true };
-      }
-    }
-    // No voice for Hausa/Fulfulde on this device: fall back to an English voice.
-    if (lang !== 'en') {
-      var en = pickVoice('en');
-      return { voice: en.voice, exact: false };
-    }
-    // No English voice listed: use the browser default voice.
-    return { voice: voices.find ? (voices.find(function (v) { return v.default; }) || voices[0] || null) : null, exact: false };
-  }
-
-  function splitSentences(text) {
-    // Chrome stops long utterances after ~15 s; speak sentence by sentence.
-    var parts = String(text).match(/[^.!?\n]+[.!?]*\s*/g) || [text];
-    var out = [];
-    parts.forEach(function (s) {
-      s = s.trim();
-      if (!s) return;
-      while (s.length > 220) { var cut = s.lastIndexOf(' ', 220); if (cut < 80) cut = 220; out.push(s.slice(0, cut)); s = s.slice(cut).trim(); }
-      out.push(s);
-    });
-    return out;
-  }
-
   /**
-   * Read an answer aloud in its own language. First choice: the natural server voice (real Hausa, Fulfulde and
-   * English). If it is unavailable (not configured, busy, offline), the device voice reads it instead.
+   * Read an answer aloud in its own language with the natural server voice (never the phone's voice).
+   * A busy voice is retried automatically; if it stays unavailable, the user is told and can tap play again.
    */
   function speak(text, lang, btn, voiceRef) {
     stopSpeaking();
@@ -554,21 +490,21 @@
     state.speakingBtn = btn || null;
     if (btn) setListenLabel(btn, true);
     ring.classList.add('speaking');
-    if (voiceRef && Date.now() >= (serverVoice.restUntil[lang] || 0) && window.fetch && window.URL) {
-      setPresence('preparing');
-      playServerVoice(text, lang, btn, voiceRef, token).catch(function () {
-        if (token !== speakToken) return;
-        deviceSpeak(text, lang, btn, token);
-      });
-      return;
-    }
-    deviceSpeak(text, lang, btn, token);
+    if (!voiceRef || !window.fetch || !window.URL) { voiceUnavailable(btn, token); return; }
+    setPresence('preparing');
+    playServerVoice(text, lang, btn, voiceRef, token).catch(function () { voiceUnavailable(btn, token); });
+  }
+
+  function voiceUnavailable(btn, token) {
+    if (token !== speakToken) return;
+    statusEl.textContent = t('voiceUnavailable');
+    finishSpeaking(btn);
   }
 
   /* Long answers come in parts: part 0 starts playing at once and the next part is fetched while it plays.
    * Fetched parts are kept on the play button, so replaying costs nothing. */
   function fetchVoicePart(text, lang, btn, voiceRef, i) {
-    var voiceId = lang === 'en' ? state.enVoice : '';
+    var voiceId = lang === 'en' ? EN_VOICE : '';
     if (btn && btn._audio && btn._audio.voice !== voiceId) btn._audio = null; // another voice was chosen: fetch again
     var fresh = { urls: [], parts: null, pending: [], voice: voiceId, provider: null };
     var store = btn ? (btn._audio = btn._audio || fresh) : fresh;
@@ -576,7 +512,8 @@
     if (store.pending[i]) return store.pending[i];
     var body = voiceRef.ref ? { lang: lang, ref: voiceRef.ref, part: i } : { lang: lang, text: text, token: voiceRef.token, part: i };
     if (voiceId) body.voice = voiceId;
-    store.pending[i] = requestVoice(body, lang, 0)
+    var onWait = function () { if (btn && state.speakingBtn === btn) { statusEl.textContent = t('voiceBusy'); setPresence('preparing'); } };
+    store.pending[i] = requestVoice(body, Date.now(), false, onWait)
       .then(function (res) {
         store.parts = parseInt(res.headers.get('X-Voice-Parts') || '1', 10) || 1;
         store.provider = res.headers.get('X-Voice-Provider') || store.provider;
@@ -590,24 +527,29 @@
     return store.pending[i];
   }
 
-  /* One voice request with a time limit, tried twice: on a slow or patchy mobile connection a dropped request is
-   * retried instead of switching to the phone's own (non-Nigerian) voice. A "busy" answer (503) is not retried. */
+  /* One voice request with a time limit. A dropped connection is tried once more. A busy voice (503) is asked
+   * again after the time the server suggests (3-20 s), for up to VOICE_MAX_WAIT_MS, instead of using another voice. */
   var VOICE_TIMEOUT_MS = 30000;
-  function requestVoice(body, lang, attempt) {
+  function requestVoice(body, startedAt, netRetried, onWait) {
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, VOICE_TIMEOUT_MS);
+    var again = function (retried) { return requestVoice(body, startedAt, retried, onWait); };
     return fetch(API + '/api/speak', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctrl ? ctrl.signal : undefined,
     }).then(function (res) {
       clearTimeout(timer);
       if (res.ok) return res;
-      var wait = parseInt(res.headers.get('Retry-After') || '0', 10);
-      if (res.status === 503) { serverVoice.restUntil[lang] = Date.now() + Math.max(wait, 20) * 1000; throw new Error('voice busy'); }
-      if (res.status >= 500 && attempt === 0) return requestVoice(body, lang, 1);
+      if (res.status === 503 || res.status === 429) {
+        var wait = Math.min(20, Math.max(3, parseInt(res.headers.get('Retry-After') || '5', 10) || 5));
+        if (Date.now() - startedAt + wait * 1000 > VOICE_MAX_WAIT_MS) throw new Error('voice busy');
+        if (onWait) onWait(wait);
+        return new Promise(function (r) { setTimeout(r, wait * 1000); }).then(function () { return again(netRetried); });
+      }
+      if (res.status >= 500 && !netRetried) return again(true);
       throw new Error('voice ' + res.status);
     }, function (err) {
       clearTimeout(timer);
-      if (attempt === 0) return requestVoice(body, lang, 1); // network drop or timeout: one more try
+      if (!netRetried) return again(true); // network drop or timeout: one more try
       throw err;
     });
   }
@@ -622,13 +564,14 @@
           audioEl.onended = function () {
             if (token !== speakToken) { resolve(); return; }
             if (i + 1 < got.parts) {
-              playPart(i + 1).then(resolve, function () { finishSpeaking(btn); resolve(); }); // a later part failed: stop quietly
+              playPart(i + 1).then(resolve, function () { voiceUnavailable(btn, token); resolve(); }); // a later part failed
             } else { finishSpeaking(btn); resolve(); }
           };
           audioEl.onerror = function () { reject(new Error('audio error')); };
           audioEl.src = got.url;
           state.speakMode = 'server';
           if (i === 0) showVoiceProvider(btn, got.provider);
+          if (statusEl.textContent === t('voiceBusy')) statusEl.textContent = '';
           var pr = audioEl.play();
           playedAny = true;
           if (btn && btn.classList.contains('paused')) { audioEl.pause(); } else setPresence('speaking'); // paused while it was loading
@@ -653,72 +596,15 @@
       });
     }
     return playPart(0).catch(function (err) {
-      if (playedAny) { finishSpeaking(btn); return; } // first part already played: do not restart with the device voice
+      if (playedAny) { voiceUnavailable(btn, token); return; } // a later part failed after the first one played
       throw err;
     });
   }
 
-  /** Device (browser) voice: used when the natural voice is not available. */
-  function deviceSpeak(text, lang, btn, token) {
-    if (!synth || !window.SpeechSynthesisUtterance) { statusEl.textContent = t('noSpeech'); finishSpeaking(btn); return; }
-    setPresence('speaking');
-    state.speakMode = 'device';
-    showVoiceProvider(btn, 'device');
-
-    whenVoicesReady(function () {
-      // Wait a moment after cancel(): Chrome ignores speak() issued in the same instant.
-      setTimeout(function () {
-        if (token !== speakToken) return; // a newer answer or Stop took over
-        var pick = pickVoice(lang);
-        if (!pick.exact && lang !== 'en' && !state.warnedNoVoice[lang]) {
-          state.warnedNoVoice[lang] = true;
-          statusEl.textContent = t('noVoice', lang);
-        }
-        var chunks = splitSentences(text);
-        var remaining = chunks.length;
-        var started = false;
-        liveUtterances = [];
-        try { synth.resume(); } catch (e) { /* ignore */ }
-        chunks.forEach(function (chunk) {
-          var u = new SpeechSynthesisUtterance(chunk);
-          if (pick.voice) { u.voice = pick.voice; u.lang = pick.voice.lang; }
-          else if (lang === 'en') { u.lang = 'en-GB'; } // never request a voice that may not exist
-          u.rate = 0.95;
-          u.volume = 1;
-          u.onstart = function () { started = true; };
-          u.onend = function () { remaining -= 1; if (remaining <= 0 && token === speakToken) finishSpeaking(btn); };
-          u.onerror = function (e) {
-            remaining -= 1;
-            if (e && e.error === 'not-allowed') {
-              playOnNextTouch(function () { if (token === speakToken) speak(text, lang, btn, null); });
-            } else if (e && (e.error === 'audio-busy' || e.error === 'synthesis-failed')) {
-              statusEl.textContent = t('tapListen');
-            }
-            if (remaining <= 0 && token === speakToken) finishSpeaking(btn);
-          };
-          liveUtterances.push(u);
-          synth.speak(u);
-        });
-        // Safety: if nothing started after a few seconds the browser blocked it; tell the user how to listen.
-        setTimeout(function () {
-          if (token !== speakToken) return;
-          if (!started && !synth.speaking && !synth.pending) {
-            finishSpeaking(btn);
-            playOnNextTouch(function () { speak(text, lang, btn, null); }); // blocked silently: start at the next touch
-          }
-        }, 4000);
-      }, 150);
-    });
-  }
-
-  /** Pause or resume the answer being read (server audio or device voice). */
+  /** Pause or resume the answer being read. */
   function togglePause(btn) {
     var paused = btn.classList.contains('paused');
-    if (state.speakMode === 'device' && synth) {
-      try { if (paused) synth.resume(); else synth.pause(); } catch (e) { /* ignore */ }
-    } else {
-      try { if (paused) { var pr = audioEl.play(); if (pr && pr.catch) pr.catch(function () {}); } else audioEl.pause(); } catch (e) { /* ignore */ }
-    }
+    try { if (paused) { var pr = audioEl.play(); if (pr && pr.catch) pr.catch(function () {}); } else audioEl.pause(); } catch (e) { /* ignore */ }
     setListenLabel(btn, true, !paused);
     ring.classList.toggle('speaking', paused);
     setPresence(paused ? 'speaking' : (state.busy ? 'typing' : 'online'));
@@ -736,7 +622,6 @@
     speakToken++;
     pendingPlay = null;
     try { if (!audioEl.paused) audioEl.pause(); } catch (e) { /* ignore */ }
-    if (synth && (synth.speaking || synth.pending || synth.paused)) { try { synth.resume(); } catch (e) { /* ignore */ } synth.cancel(); }
     state.speakMode = null;
     if (state.speakingBtn) setListenLabel(state.speakingBtn, false);
     state.speakingBtn = null;
@@ -793,7 +678,7 @@
         state.recognizer = null;
         setTimeout(function () {
           if (tagIndex + 1 < tags.length) startListening(tags, tagIndex + 1);
-          else if (tags !== SPEECH_TAGS.en) { statusEl.textContent = t('micLangFallback'); startListening(SPEECH_TAGS.en, 0); }
+          else if (tags !== SPEECH_TAGS.en) { startListening(SPEECH_TAGS.en, 0); statusEl.textContent = t('micLangFallback'); } // after: starting clears the status line
           else { setListening(false); statusEl.textContent = t('micUnsupported'); }
         }, 50);
         return;
@@ -988,7 +873,6 @@
   });
 
   /* ---------------- Voice settings (⋮ menu): English voice, automatic language detection ---------------- */
-  var enVoiceSel = $('#enVoice');
   var autoDetectBox = $('#autoDetect');
 
   function capStatus(lang, part) {
@@ -996,45 +880,26 @@
     if (!c) return 'unknown';
     return part ? (c[part] && c[part].status) || 'unknown' : c.overall;
   }
-  function voiceLabel(id) {
-    var v = state.enVoices.filter(function (x) { return x.id === id; })[0];
-    return v ? v.label : '';
-  }
   function renderVoiceSettings() {
-    var row = $('#enVoiceRow');
-    if (!row) return;
-    row.hidden = !state.enVoices.length;
-    var current = state.enVoice;
-    enVoiceSel.innerHTML = '';
-    state.enVoices.forEach(function (v) {
-      var o = document.createElement('option');
-      o.value = v.id;
-      var g = String(v.gender || '').toLowerCase();
-      o.textContent = v.label + (g === 'female' || g === 'male' ? ' (' + t(g) + ')' : '');
-      enVoiceSel.appendChild(o);
-    });
-    if (current && voiceLabel(current)) enVoiceSel.value = current;
+    if (!autoDetectBox) return;
     autoDetectBox.checked = state.autoDetect;
     var cap = $('#voiceCap');
     if (cap) cap.textContent = state.lang !== 'en' && capStatus(state.lang) !== 'supported' && capStatus(state.lang) !== 'unknown' ? t('capNote_' + state.lang) : '';
   }
+
   function setupVoiceSettings() {
-    if (!enVoiceSel || !autoDetectBox) return;
-    enVoiceSel.addEventListener('change', function () { state.enVoice = enVoiceSel.value; writeStored('haske.enVoice', state.enVoice); });
+    if (!autoDetectBox) return;
     autoDetectBox.addEventListener('change', function () { state.autoDetect = autoDetectBox.checked; writeStored('haske.autoDetect', state.autoDetect ? '1' : ''); });
   }
-  /** What the server can do per language (honest statuses), and the verified English voices. */
+
+  /** What the server can do per language (honest statuses). English is always read by Ezinne. */
   function loadSpeechInfo() {
     if (!window.fetch) return;
     fetch(API + '/api/speech/capabilities').then(function (r) { return r.ok ? r.json() : null; }).then(function (c) {
       if (c) { state.caps = c; renderVoiceSettings(); }
     }).catch(function () { /* older server: browser recognition is used */ });
-    fetch(API + '/api/speech/voices').then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
-      state.enVoices = (v && v.en) || [];
-      if (state.enVoices.length && !voiceLabel(state.enVoice)) state.enVoice = state.enVoices[0].id;
-      renderVoiceSettings();
-    }).catch(function () { /* ignore */ });
   }
+
 
   /* ---------------- Start ---------------- */
   document.querySelectorAll('.lang-btn').forEach(function (b) {
