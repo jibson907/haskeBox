@@ -7,7 +7,8 @@ JavaScript: no build step and no npm packages. It never contains API keys.
 frontend/
   server.js        serves the files below and forwards /api/... and /health to the backend (BACKEND_URL)
   package.json     npm start / npm run dev
-  .env.example     PORT (3000) and BACKEND_URL (http://localhost:4000)
+  .env.example     PORT (3000) and BACKEND_URL (default https://haske-backend.vercel.app)
+  vercel.json      on Vercel (static hosting): forwards /api and /health to the backend, same as server.js
   index.html       the chat app
   css/styles.css   look and layout (APM colours)
   js/config.js     where the API is (empty = same address, via server.js)

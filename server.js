@@ -7,7 +7,8 @@
  * the backend (BACKEND_URL). The browser therefore talks to ONE address: no CORS set-up, and the admin sign-in cookie
  * works as a normal same-site cookie.
  *
- *   npm start                 PORT=3000, BACKEND_URL=http://localhost:4000 (defaults)
+ *   npm start                 PORT=3000, BACKEND_URL=https://haske-backend.vercel.app (defaults: the deployed backend)
+ *   BACKEND_URL=http://localhost:4000 npm start   use a backend running on this computer
  *   PORT=8080 BACKEND_URL=https://api.example.org npm start
  *
  * Settings come from environment variables or an optional frontend/.env file (KEY=value lines).
@@ -20,6 +21,8 @@ const path = require('path');
 const { URL } = require('url');
 
 const ROOT = __dirname;
+// The deployed backend (Vercel). Override with BACKEND_URL, e.g. http://localhost:4000 for a local backend.
+const DEFAULT_BACKEND_URL = 'https://haske-backend.vercel.app';
 const PUBLIC_DIRS = ['css', 'js', 'images', 'admin'];
 const PUBLIC_FILES = ['index.html', 'favicon.svg'];
 const TYPES = {
@@ -108,7 +111,7 @@ function proxy(req, res, backend) {
 }
 
 function createServer({ backendUrl } = {}) {
-  const backend = new URL(backendUrl || 'http://localhost:4000');
+  const backend = new URL(backendUrl || DEFAULT_BACKEND_URL);
   return http.createServer((req, res) => {
     securityHeaders(res);
     if (req.url.startsWith('/api/') || req.url === '/health' || req.url.startsWith('/health?')) return proxy(req, res, backend);
@@ -120,7 +123,7 @@ function createServer({ backendUrl } = {}) {
 if (require.main === module) {
   loadEnvFile();
   const port = parseInt(process.env.PORT, 10) || 3000;
-  const backendUrl = process.env.BACKEND_URL || 'http://localhost:4000';
+  const backendUrl = process.env.BACKEND_URL || DEFAULT_BACKEND_URL;
   createServer({ backendUrl }).listen(port, () => {
     console.log(`[frontend] Haske Movement Box on http://localhost:${port}  (admin: /admin/, API -> ${backendUrl})`);
   });
