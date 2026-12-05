@@ -5,7 +5,8 @@
   var $ = function (s, root) { return (root || document).querySelector(s); };
   var $$ = function (s, root) { return Array.prototype.slice.call((root || document).querySelectorAll(s)); };
   var state = { admin: null, meta: null, view: 'overview', trendUnit: 'day' };
-  var API = ((window.HASKE_CONFIG && window.HASKE_CONFIG.apiBase) || '').replace(/\/$/, '') + '/api/admin';
+  // Always the dashboard's own address: the sign-in cookie only works there (server.js or vercel.json forward /api).
+  var API = '/api/admin';
 
   /* ------------------------------------------------ helpers ------------------------------------------------ */
   function h(tag, attrs) {

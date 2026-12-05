@@ -1,0 +1,10 @@
+# Vercel publishes this folder as a static site (HTML, CSS, JS, images).
+# server.js and package.json are for running the frontend on a computer or a Node host; on Vercel they would make it
+# treat the site as a server function (which crashed with FUNCTION_INVOCATION_FAILED).
+server.js
+package.json
+package-lock.json
+node_modules
+.env
+.env.*
+!.env.example

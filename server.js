@@ -62,7 +62,16 @@ function resolveFile(urlPath) {
   return file;
 }
 
+// When this server hosts the app it forwards /api itself: the app then uses the same address (apiBase '').
+const LOCAL_CONFIG = "window.HASKE_CONFIG = { apiBase: '' }; // served by server.js, which forwards /api to BACKEND_URL\n";
+
 function serveStatic(req, res) {
+  if (req.url.split('?')[0] === '/js/config.js') {
+    res.statusCode = 200;
+    res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache');
+    return res.end(req.method === 'HEAD' ? undefined : LOCAL_CONFIG);
+  }
   const file = resolveFile(req.url);
   if (!file) return notFound(res);
   fs.stat(file, (err, st) => {

@@ -1,9 +1,11 @@
 /*
- * Where the app finds the Haske API.
- * Leave apiBase empty (the default): the frontend server (server.js) forwards /api to the backend, so the app and the
- * API share one address. Only set it when the frontend is hosted as plain files somewhere else and the backend allows
- * that address in FRONTEND_ORIGIN (the admin dashboard then still needs the same-address set-up).
+ * Where the app finds the Haske API: the deployed backend.
+ *
+ * - Hosted as plain files (Vercel, Netlify, GitHub Pages, VS Code Live Server ...): the app calls this address directly.
+ * - Served by this folder's server.js (npm start / npm run dev): server.js answers this file itself with apiBase ''
+ *   and forwards /api to its BACKEND_URL instead (so a local backend can be used while developing).
+ * - The admin dashboard always uses its own address (its sign-in cookie cannot go to another site).
  */
 window.HASKE_CONFIG = {
-  apiBase: '',
+  apiBase: 'https://haske-backend.vercel.app',
 };
